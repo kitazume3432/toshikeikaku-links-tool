@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>都市計画情報リンク集｜群馬県内市町村</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{
+    --cream:#F7F4EF;
+    --wood:#AD8A5C;
+    --wood-dark:#8C6F45;
+    --charcoal:#232323;
+    --line:#E3DDD2;
+    --white:#FFFFFF;
+    --ok:#5C8A6A;
+    --warn:#B25B4A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--charcoal);
+    font-family:"游ゴシック","Yu Gothic","Hiragino Sans",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:960px;margin:0 auto;padding:32px 20px 80px;}
+  header.top{margin-bottom:28px;}
+  header.top .eyebrow{
+    font-size:12px;letter-spacing:.14em;color:var(--wood-dark);
+    font-weight:600;margin-bottom:6px;
+  }
+  header.top h1{margin:0 0 8px;font-size:26px;font-weight:700;letter-spacing:.02em;}
+  header.top p{margin:0;color:#6b6459;font-size:13.5px;line-height:1.7;}
+
+  .sync-bar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--white);border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px;margin-bottom:32px;font-size:12.5px;color:#6b6459;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .dot.ok{background:var(--ok);}
+  .dot.warn{background:var(--warn);}
+  .dot.loading{background:var(--wood);animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .sync-bar .spacer{flex:1;}
+
+  .section{margin-bottom:40px;}
+  .section-head{
+    display:flex;align-items:baseline;gap:10px;margin-bottom:14px;
+    border-bottom:2px solid var(--charcoal);padding-bottom:8px;
+  }
+  .section-head .num{
+    font-size:13px;font-weight:700;color:var(--white);
+    background:var(--wood);border-radius:3px;padding:2px 8px;letter-spacing:.05em;
+  }
+  .section-head h2{font-size:16px;margin:0;font-weight:700;}
+  .section-desc{font-size:12.5px;color:#7a7266;margin:-6px 0 16px;line-height:1.7;}
+
+  .search-row{display:flex;gap:10px;margin-bottom:6px;}
+  input[type="text"], input[type="password"], textarea{
+    font-family:inherit;font-size:14px;color:var(--charcoal);
+    background:var(--white);border:1px solid var(--line);border-radius:6px;
+    padding:10px 12px;
+  }
+  input:disabled{background:#F1EEE7;color:#9a9284;}
+  input[type="text"]:focus, input[type="password"]:focus, textarea:focus{outline:none;border-color:var(--wood);}
+  .search-row input{flex:1;}
+  .stat{font-size:12px;color:#8a8275;white-space:nowrap;align-self:center;}
+
+  .group{margin-bottom:18px;}
+  .group-title{font-size:12px;font-weight:700;color:var(--wood-dark);letter-spacing:.06em;margin:18px 0 8px;}
+  table{width:100%;border-collapse:collapse;background:var(--white);border-radius:8px;overflow:hidden;box-shadow:0 1px 0 var(--line);}
+  tr{border-bottom:1px solid var(--line);}
+  tr:last-child{border-bottom:none;}
+  td{padding:9px 10px;vertical-align:middle;font-size:13.5px;}
+  td.name{width:110px;font-weight:600;white-space:nowrap;}
+  td.url{width:auto;}
+  td.url input{width:100%;}
+  td.open{width:76px;text-align:right;}
+
+  .btn{
+    display:inline-block;font-size:12.5px;font-weight:600;border-radius:5px;border:1px solid var(--wood);
+    padding:7px 12px;cursor:pointer;background:var(--white);color:var(--wood-dark);
+    text-decoration:none;white-space:nowrap;transition:background .12s, color .12s;
+  }
+  .btn:hover{background:var(--wood);color:var(--white);}
+  .btn.primary{background:var(--wood);color:var(--white);}
+  .btn.primary:hover{background:var(--wood-dark);border-color:var(--wood-dark);}
+  .btn.disabled{opacity:.35;pointer-events:none;}
+  .btn.small{padding:5px 9px;font-size:12px;}
+  .btn.ghost{border-color:var(--line);color:#8a8275;}
+  .btn.ghost:hover{background:var(--line);color:var(--charcoal);}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+  textarea.bulk{width:100%;min-height:120px;font-size:13px;line-height:1.6;resize:vertical;}
+  .bulk-hint{font-size:12px;color:#8a8275;margin:6px 0 10px;line-height:1.6;}
+  .msg{font-size:12.5px;margin-top:8px;}
+  .msg.ok{color:var(--ok);}
+  .msg.warn{color:var(--warn);}
+
+  .admin-box{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px;}
+  .admin-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+  .admin-row input{flex:1;min-width:220px;}
+  .admin-note{font-size:11.5px;color:#a39a8b;line-height:1.7;margin-top:8px;}
+
+  .empty-note{font-size:12px;color:#b0a696;}
+  footer.note{margin-top:50px;font-size:11.5px;color:#a39a8b;line-height:1.8;border-top:1px solid var(--line);padding-top:16px;}
+  code{background:#F1EEE7;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+/* ====== この3行だけ環境に合わせて調整してください ====== */
+const GITHUB_OWNER  = "kitazume3432";
+const GITHUB_REPO   = "toshikeikaku-links-tool"; // このツールを配置するリポジトリ名
+const DATA_PATH     = "data/links.json";          // 共有データの保存パス
+/* ==================================================== */
+
+const BRANCH = "main";
+const RAW_URL = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${BRANCH}/${DATA_PATH}`;
+const API_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${DATA_PATH}`;
+
+const PAT_STORAGE_KEY = "toshikeikaku_admin_pat";
+const DRAFT_STORAGE_KEY = "toshikeikaku_local_draft_v1";
+const AUTO_REFRESH_MS = 5 * 60 * 1000; // 5分ごとに自動再取得
+
+// 群馬県 35市町村（郡・市部でグループ化）
+const DEFAULT_NAMES = [
+  ["市部","前橋市"],["市部","高崎市"],["市部","桐生市"],["市部","伊勢崎市"],
+  ["市部","太田市"],["市部","沼田市"],["市部","館林市"],["市部","渋川市"],
+  ["市部","藤岡市"],["市部","富岡市"],["市部","安中市"],["市部","みどり市"],
+  ["北群馬郡","榛東村"],["北群馬郡","吉岡町"],
+  ["多野郡","上野村"],["多野郡","神流町"],
+  ["甘楽郡","下仁田町"],["甘楽郡","南牧村"],["甘楽郡","甘楽町"],
+  ["吾妻郡","中之条町"],["吾妻郡","長野原町"],["吾妻郡","嬬恋村"],["吾妻郡","草津町"],["吾妻郡","高山村"],["吾妻郡","東吾妻町"],
+  ["利根郡","片品村"],["利根郡","川場村"],["利根郡","昭和村"],["利根郡","みなかみ町"],
+  ["佐波郡","玉村町"],
+  ["邑楽郡","板倉町"],["邑楽郡","明和町"],["邑楽郡","千代田町"],["邑楽郡","大泉町"],["邑楽郡","邑楽町"],
+];
+const GROUP_ORDER = ["市部","北群馬郡","多野郡","甘楽郡","吾妻郡","利根郡","佐波郡","邑楽郡"];
+
+function defaultItems() {
+  return DEFAULT_NAMES.map(([group, name], i) => ({ id: "m" + i, group, name, url: "" }));
+}
+
+function mergeWithDefaults(remoteItems) {
+  const map = {};
+  (remoteItems || []).forEach(r => { map[r.name] = r; });
+  return defaultItems().map(d => map[d.name] ? { ...d, url: map[d.name].url || "" } : d);
+}
+
+// UTF-8安全なbase64エンコード/デコード
+function b64EncodeUnicode(str) {
+  return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
+    (_, p1) => String.fromCharCode(parseInt(p1, 16))));
+}
+function b64DecodeUnicode(str) {
+  return decodeURIComponent(atob(str).split("").map(c =>
+    "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+}
+
+function App() {
+  const [items, setItems] = useState(defaultItems);
+  const [query, setQuery] = useState("");
+  const [updatedAt, setUpdatedAt] = useState(null);
+  const [syncState, setSyncState] = useState("loading"); // loading / ok / warn
+  const [syncMsg, setSyncMsg] = useState("読み込み中…");
+
+  const [editMode, setEditMode] = useState(false);
+  const [pat, setPat] = useState(() => localStorage.getItem(PAT_STORAGE_KEY) || "");
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState(null);
+
+  const [showBulk, setShowBulk] = useState(false);
+  const [bulkText, setBulkText] = useState("");
+  const [bulkMsg, setBulkMsg] = useState("");
+
+  const currentShaRef = useRef(null);
+
+  const fetchRemote = useCallback(async (silent) => {
+    if (!silent) { setSyncState("loading"); setSyncMsg("読み込み中…"); }
+    try {
+      const res = await fetch(RAW_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("not found");
+      const data = await res.json();
+      setItems(mergeWithDefaults(data.items));
+      setUpdatedAt(data.updatedAt || null);
+      setSyncState("ok");
+      setSyncMsg("共有データを取得しました");
+    } catch (e) {
+      // まだ共有データが存在しない、または取得できない場合はローカル下書きかデフォルトを使う
+      const draft = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (draft) {
+        try {
+          const parsed = JSON.parse(draft);
+          setItems(mergeWithDefaults(parsed.items));
+          setUpdatedAt(parsed.updatedAt || null);
+        } catch (_) {}
+      }
+      setSyncState("warn");
+      setSyncMsg("共有データを取得できませんでした（初回は未作成の可能性があります）");
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRemote(false);
+    const t = setInterval(() => fetchRemote(true), AUTO_REFRESH_MS);
+    return () => clearInterval(t);
+  }, [fetchRemote]);
+
+  useEffect(() => {
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ items, updatedAt }));
+  }, [items, updatedAt]);
+
+  useEffect(() => {
+    if (pat) localStorage.setItem(PAT_STORAGE_KEY, pat);
+  }, [pat]);
+
+  const filled = items.filter(i => i.url.trim()).length;
+
+  const filtered = useMemo(() => {
+    if (!query.trim()) return items;
+    const q = query.trim();
+    return items.filter(i => i.name.includes(q) || i.group.includes(q));
+  }, [items, query]);
+
+  const grouped = useMemo(() => {
+    const g = {};
+    filtered.forEach(i => { (g[i.group] = g[i.group] || []).push(i); });
+    return g;
+  }, [filtered]);
+
+  function updateField(id, value) {
+    setItems(prev => prev.map(i => i.id === id ? { ...i, url: value } : i));
+  }
+
+  function openUrl(url) {
+    if (!url) return;
+    let target = url.trim();
+    if (!/^https?:\/\//i.test(target)) target = "https://" + target;
+    window.open(target, "_blank", "noopener,noreferrer");
+  }
+
+  function applyBulk() {
+    const lines = bulkText.split("\n").map(l => l.trim()).filter(Boolean);
+    let matched = 0, unmatched = [];
+    const next = [...items];
+    lines.forEach(line => {
+      const parts = line.split(/\t|,|、|　{1,}| {2,}/).map(s => s.trim()).filter(Boolean);
+      if (parts.length < 2) { unmatched.push(line); return; }
+      const name = parts[0];
+      const url = parts.slice(1).join(" ");
+      const idx = next.findIndex(i => i.name === name ||
+        i.name.replace(/[市町村]$/, "") === name.replace(/[市町村]$/, ""));
+      if (idx >= 0) { next[idx] = { ...next[idx], url }; matched++; }
+      else unmatched.push(line);
+    });
+    setItems(next);
+    setBulkMsg(`${matched}件を反映しました（まだ保存はされていません）。` +
+      (unmatched.length ? ` 未一致: ${unmatched.length}件` : ""));
+  }
+
+  async function saveToGithub() {
+    if (!pat.trim()) { setSaveMsg({ type: "warn", text: "PATを入力してください" }); return; }
+    setSaving(true);
+    setSaveMsg(null);
+    try {
+      // 現在のファイル情報（sha）を取得。存在しなければ新規作成扱い。
+      let sha = null;
+      const getRes = await fetch(API_URL + "?ref=" + BRANCH, {
+        headers: { Authorization: "Bearer " + pat.trim(), Accept: "application/vnd.github+json" }
+      });
+      if (getRes.ok) {
+        const getData = await getRes.json();
+        sha = getData.sha;
+      } else if (getRes.status !== 404) {
+        const errBody = await getRes.text();
+        throw new Error("読み込み確認に失敗 (" + getRes.status + ") " + errBody.slice(0, 200));
+      }
+
+      const now = new Date().toISOString();
+      const payload = { items: items.map(({ group, name, url }) => ({ group, name, url })), updatedAt: now };
+      const content = b64EncodeUnicode(JSON.stringify(payload, null, 2));
+
+      const putRes = await fetch(API_URL, {
+        method: "PUT",
+        headers: {
+          Authorization: "Bearer " + pat.trim(),
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: "都市計画情報リンクを更新",
+          content,
+          branch: BRANCH,
+          ...(sha ? { sha } : {})
+        })
+      });
+
+      if (!putRes.ok) {
+        const errBody = await putRes.text();
+        if (putRes.status === 409) {
+          throw new Error("他の更新と競合しました。もう一度「最新を取得」してからやり直してください。");
+        }
+        throw new Error("保存に失敗しました (" + putRes.status + ") " + errBody.slice(0, 200));
+      }
+
+      setUpdatedAt(now);
+      setSaveMsg({ type: "ok", text: "保存しました。数分以内に全スタッフの画面に反映されます。" });
+    } catch (e) {
+      setSaveMsg({ type: "warn", text: e.message });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function formatUpdatedAt(iso) {
+    if (!iso) return "―";
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    } catch (_) { return iso; }
+  }
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div className="eyebrow">SEKI DESIGN ARCHITECT / 社内ツール</div>
+        <h1>都市計画情報リンク集（群馬県内市町村）</h1>
+        <p>市町村ごとに異なる都市計画情報URLを一箇所にまとめたツールです。URLの登録・更新は担当者が行い、その内容は全スタッフの画面に自動的に反映されます。</p>
+      </header>
+
+      <div className="sync-bar">
+        <span className={"dot " + syncState}></span>
+        <span>{syncMsg}</span>
+        <span className="spacer"></span>
+        <span>最終更新：{formatUpdatedAt(updatedAt)}</span>
+        <a className="btn small ghost" onClick={() => fetchRemote(false)}>最新を取得</a>
+      </div>
+
+      <div className="section">
+        <div className="section-head"><span className="num">01</span><h2>検索して開く</h2></div>
+        <div className="section-desc">市町村名で絞り込み、URLが登録済みの市町村は「開く」から新しいタブで直接表示します。</div>
+        <div className="search-row">
+          <input type="text" placeholder="市町村名で検索（例：高崎、太田、川場）"
+            value={query} onChange={e => setQuery(e.target.value)} />
+          <span className="stat">登録済み {filled} / {items.length} 件</span>
+        </div>
+
+        {GROUP_ORDER.filter(g => grouped[g] && grouped[g].length).map(g => (
+          <div className="group" key={g}>
+            <div className="group-title">{g}</div>
+            <table><tbody>
+              {grouped[g].map(item => (
+                <tr key={item.id}>
+                  <td className="name">{item.name}</td>
+                  <td className="url">
+                    <input type="text" placeholder="都市計画情報のURL"
+                      value={item.url}
+                      disabled={!editMode}
+                      onChange={e => updateField(item.id, e.target.value)} />
+                  </td>
+                  <td className="open">
+                    <a className={"btn small" + (item.url.trim() ? "" : " disabled")}
+                      onClick={() => openUrl(item.url)}>開く</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody></table>
+          </div>
+        ))}
+        {filtered.length === 0 && <div className="empty-note">該当する市町村がありません。</div>}
+      </div>
+
+      <div className="section">
+        <div className="section-head"><span className="num">02</span><h2>編集・更新（担当者のみ）</h2></div>
+        <div className="section-desc">
+          PATを入力すると編集モードになり、上の一覧のURLを直接書き換えたり、まとめて貼り付けたりできます。「保存して全員に反映」を押すまでは他のスタッフの画面には影響しません。
+        </div>
+
+        <div className="admin-box">
+          <div className="admin-row">
+            <input type="password" placeholder="GitHub Personal Access Token（この端末にのみ保存されます）"
+              value={pat} onChange={e => setPat(e.target.value)} />
+            <a className={"btn " + (editMode ? "" : "primary")}
+              onClick={() => setEditMode(m => !m)}>
+              {editMode ? "編集モードを終了" : "編集モードにする"}
+            </a>
+          </div>
+
+          {editMode && (
+            <React.Fragment>
+              <div className="toolbar" style={{ marginTop: 0 }}>
+                <a className="btn" onClick={() => setShowBulk(s => !s)}>
+                  {showBulk ? "一括貼り付けを閉じる" : "一括貼り付けを開く"}
+                </a>
+                <a className={"btn primary" + (saving ? " disabled" : "")} onClick={saveToGithub}>
+                  {saving ? "保存中…" : "保存して全員に反映"}
+                </a>
+              </div>
+              {saveMsg && <div className={"msg " + saveMsg.type}>{saveMsg.text}</div>}
+
+              {showBulk && (
+                <div style={{ marginTop: 14 }}>
+                  <div className="bulk-hint">
+                    1行1市町村、「市町村名」と「URL」をタブ・カンマ・スペース区切りで貼り付けてください。<br/>
+                    例：前橋市　https://searchizu-maebashi.geocloud.jp/webgis/
+                  </div>
+                  <textarea className="bulk" placeholder={"市町村名\tURL"}
+                    value={bulkText} onChange={e => setBulkText(e.target.value)} />
+                  <div className="toolbar">
+                    <a className="btn" onClick={applyBulk}>一覧に反映する（保存は別途）</a>
+                  </div>
+                  {bulkMsg && <div className="msg ok">{bulkMsg}</div>}
+                </div>
+              )}
+            </React.Fragment>
+          )}
+
+          <div className="admin-note">
+            PATの発行：GitHubの Settings → Developer settings → Fine-grained personal access tokens で、
+            <code>{GITHUB_OWNER}/{GITHUB_REPO}</code> に対する Contents: Read and write 権限のトークンを発行してください。
+            他のツールと共通のPATをお持ちであればそのまま使えます。
+          </div>
+        </div>
+      </div>
+
+      <footer className="note">
+        閲覧は誰でもでき、開くたびに最新の共有データを自動取得します（5分ごとにも自動更新）。編集・保存はPATを持つ担当者のみ行えます。<br/>
+        各市町村サイトの都市計画情報は改定・移転される場合があります。リンクが開けない場合は市町村の都市計画担当部局へご確認ください。
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
