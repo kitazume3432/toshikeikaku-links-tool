@@ -233,6 +233,14 @@ function App() {
   const grouped = useMemo(() => {
     const g = {};
     filtered.forEach(i => { (g[i.group] = g[i.group] || []).push(i); });
+    // 各グループ内で、URL登録済みの市町村を上に、未登録を下に並べる（登録順は維持）
+    Object.keys(g).forEach(key => {
+      g[key] = [...g[key]].sort((a, b) => {
+        const aFilled = a.url.trim() ? 0 : 1;
+        const bFilled = b.url.trim() ? 0 : 1;
+        return aFilled - bFilled;
+      });
+    });
     return g;
   }, [filtered]);
 
